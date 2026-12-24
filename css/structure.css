@@ -2,57 +2,186 @@
    1. VARIÁVEIS & TEMA (ROOT)
    ========================================= */
 :root {
-    --primary: #2c3e50;
-    --accent: #3498db;
-    --bg: #f4f7f6;
-    --white: #ffffff;
-    --text: #333333;
-    --border: #e0e0e0;
-    --hover-bg: #f8f9fa;
-    
-    --success-bg: #d4edda; --success-text: #155724;
-    --warning-bg: #fff3cd; --warning-text: #856404;
-    --danger-bg: #f8d7da; --danger-text: #721c24;
+    color-scheme: light dark;
+
+    /* Superfícies (Warm Stone — 60%) */
+    --bg-canvas: #f5f3ef;
+    --surface-1: #fcfbf9;
+    --surface-2: #f7f4ef;
+    --surface-3: #efeae2;
+    --surface-card: #ffffff;
+    --logo-surface: #ffffff;
+    --surface-inverse: #1c1917;
+    --flashcard-back-bg: #231f1c;
+
+    /* Bordas hairline */
+    --border-subtle: #e7e2d9;
+    --border-strong: #d4cdc1;
+
+    /* Tipografia e texto (30%) */
+    --text-primary: #1c1917;
+    --text-secondary: #57534e;
+    --text-muted: #6b655e;
+    --text-inverse: #f5f2ed;
+
+    /* Acento de marca derivado do logo #fe5d02 (10%) */
+    --accent: #c2410c;
+    --accent-solid: #c2410c;
+    --accent-hover: #9a3412;
+    --accent-soft: #fff4ed;
+    --accent-border: #fdba74;
+    --on-accent: #ffffff;
+    --focus-ring: rgba(194, 65, 12, 0.24);
+
+    /* Estados semânticos (WCAG AA verificado) */
+    --success-bg: #edf7f0;
+    --success-border: #b8dfc6;
+    --success-text: #166534;
+    --success-sub: #15803d;
+    --success-solid: #15803d;
+
+    --warning-bg: #fef7e6;
+    --warning-border: #ebd08b;
+    --warning-text: #92400e;
+    --warning-sub: #854d0e;
+
+    --danger-bg: #fdf2f2;
+    --danger-border: #f1b8b8;
+    --danger-text: #991b1b;
+    --danger-sub: #b91c1c;
+    --danger-solid: #b91c1c;
+    --on-solid: #ffffff;
+
+    /* Tipografia — 3 vozes nativas 100% offline-first */
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-reading: Iowan Old Style, "Palatino Linotype", Georgia, "Liberation Serif", serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --text-2xs: 0.75rem;
+    --text-xs: 0.8125rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.5rem;
+
+    /* Espaçamento (escala base 4px/8px) */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+
+    /* Raios concêntricos */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    /* Elevação neutra e transições */
+    --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+    --shadow-md: 0 1px 2px rgba(28, 25, 23, 0.04), 0 6px 16px rgba(28, 25, 23, 0.04);
+    --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.14);
+    --scrim: rgba(18, 15, 13, 0.56);
+
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --duration-fast: 150ms;
+    --duration-base: 220ms;
+
+    /* Aliases de retrocompatibilidade para referências inline legadas */
+    --primary: var(--text-primary);
+    --bg: var(--bg-canvas);
+    --white: var(--surface-card);
+    --text: var(--text-primary);
+    --border: var(--border-subtle);
+    --hover-bg: var(--surface-2);
 }
 
 /* Dark Mode Automático */
 @media (prefers-color-scheme: dark) {
     :root {
-        --primary: #ecf0f1;
-        --accent: #3498db;
-        --bg: #1a1a1a;
-        --white: #2c2c2c;
-        --text: #ecf0f1;
-        --border: #444;
-        --hover-bg: #3a3a3a;
-        
-        --success-bg: #1e4620; --success-text: #d4edda;
-        --warning-bg: #4d3e04; --warning-text: #fff3cd;
-        --danger-bg: #5a1a1a; --danger-text: #f8d7da;
+        --bg-canvas: #141210;
+        --surface-1: #1c1917;
+        --surface-2: #24201d;
+        --surface-3: #2e2925;
+        --surface-card: #26211e;
+        --logo-surface: #ede8df;
+        --surface-inverse: #2b2622;
+        --flashcard-back-bg: #26211e;
+
+        --border-subtle: #312c27;
+        --border-strong: #463f38;
+
+        --text-primary: #f5f2ed;
+        --text-secondary: #b8b0a6;
+        --text-muted: #9c9388;
+        --text-inverse: #f5f2ed;
+
+        --accent: #fb853c;
+        --accent-solid: #c84606;
+        --accent-hover: #b23c05;
+        --accent-soft: #2e1d14;
+        --accent-border: #7c3412;
+        --on-accent: #ffffff;
+        --focus-ring: rgba(251, 133, 60, 0.30);
+
+        --success-bg: #15281e;
+        --success-border: #244d37;
+        --success-text: #86efac;
+        --success-sub: #6ee7b7;
+        --success-solid: #147638;
+
+        --warning-bg: #2b2113;
+        --warning-border: #5c4318;
+        --warning-text: #fcd34d;
+        --warning-sub: #fbbf24;
+
+        --danger-bg: #2c1718;
+        --danger-border: #632629;
+        --danger-text: #fca5a5;
+        --danger-sub: #f87171;
+        --danger-solid: #b91c1c;
+        --on-solid: #f5f2ed;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+        --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+        --scrim: rgba(10, 9, 8, 0.72);
     }
 }
 
 /* =========================================
    2. RESET & LAYOUT BASE
    ========================================= */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
+    font-family: var(--font-ui);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     margin: 0;
-    padding: 20px;
+    padding: var(--space-6) var(--space-4);
     display: flex;
     justify-content: center;
-    min-height: 100vh;
+    align-items: flex-start;
+    min-height: 100dvh;
 }
 
 .container {
-    background-color: var(--white);
+    background-color: var(--surface-1);
+    border: 1px solid var(--border-subtle);
     width: 100%;
     max-width: 700px;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
 }
 
 /* =========================================
@@ -62,15 +191,16 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 30px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 20px;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: var(--space-4);
 }
 
 .brand-area {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: var(--space-3);
     cursor: pointer;
 }
 
@@ -79,108 +209,140 @@ header {
     flex-direction: column;
 }
 
-.brand-area h1 { margin: 0; font-size: 1.5rem; color: var(--primary); line-height: 1.1; }
-.brand-area small { color: var(--accent); font-weight: 500; font-size: 0.85rem; }
+.brand-area h1 {
+    margin: 0;
+    font-size: var(--text-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1.15;
+}
 
-.top-controls { 
-    display: flex; 
-    gap: 16px; 
-    align-items: center; 
+.brand-area small {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    margin-top: 2px;
+}
+
+.top-controls {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
 }
 
 /* =========================================
    4. CONTAINERS DE SEÇÃO (Input, History, Dashboard)
    ========================================= */
 .dashboard-panel {
-    background: linear-gradient(135deg, var(--white) 0%, var(--hover-bg) 100%);
-    border: 1px solid var(--accent);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.1);
-    display: block; 
-    animation: fadeIn 0.5s ease;
+    background: var(--surface-2);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    margin-bottom: var(--space-4);
+    box-shadow: none;
+    display: block;
+    animation: fadeIn var(--duration-base) var(--ease-standard);
 }
 
-.input-section {
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-bottom: 25px;
+.input-section,
+.history-section {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    margin: 0 0 var(--space-3) 0;
     overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.dashboard-panel + .input-section {
+    margin-top: var(--space-6);
+}
+.history-section {
+    margin-bottom: 0;
 }
 
-.input-header {
-    padding: 15px 20px;
-    background: var(--white);
+.input-header,
+.history-header {
+    min-height: 56px;
+    padding: var(--space-3) var(--space-5);
+    background: var(--surface-card);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--space-3);
     cursor: pointer;
     user-select: none;
     border-bottom: 1px solid transparent;
-    transition: background 0.2s;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.input-header:hover,
+.history-header:hover {
+    background: var(--surface-2);
 }
 
-.input-header:hover { background: var(--hover-bg); }
-.input-header h4 { margin: 0; color: var(--primary); font-size: 1rem; display: flex; align-items: center; }
-
-.input-body {
-    padding: 20px;
-    background: var(--white);
-    animation: fadeInBody 0.3s ease;
-}
-
-/* Comportamento Accordion */
-.input-section.collapsed .input-body { display: none; }
-.input-section:not(.collapsed) .input-header {
-    border-bottom: 1px solid var(--border);
-    background: var(--hover-bg);
-}
-
-.history-section {
-    margin-top: 30px;
-    background: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden; 
-    transition: box-shadow 0.3s ease;
-}
-
-.history-header {
-    padding: 15px 20px;
-    background: var(--hover-bg);
+.header-left {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    cursor: pointer; 
-    user-select: none;
-    border-bottom: 1px solid transparent; 
-    transition: background 0.2s;
-}
-.history-header:hover { background: #eaeaea; }
-.header-controls { display: flex; gap: 10px; align-items: center; }
-
-.history-body { 
-    padding: 15px; 
-    animation: fadeInBody 0.3s ease;
-    background: var(--white);
+    min-width: 0;
 }
 
-/* Comportamento Accordion Histórico */
-.history-section.collapsed .history-body { display: none; }
-.history-section.collapsed .history-header { border-bottom-color: transparent; }
-.history-section:not(.collapsed) .history-header { border-bottom: 1px solid var(--border); }
+.input-header h4,
+.history-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+}
+.input-header h4 svg,
+.history-header h4 svg {
+    flex-shrink: 0;
+    color: var(--text-secondary);
+}
+
+.header-controls {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+}
+
+.input-body,
+.history-body {
+    padding: var(--space-5);
+    background: var(--surface-card);
+    animation: fadeInBody var(--duration-base) var(--ease-standard);
+}
+
+.input-section.collapsed .input-body,
+.history-section.collapsed .history-body {
+    display: none;
+}
+.input-section:not(.collapsed) .input-header,
+.history-section:not(.collapsed) .history-header {
+    border-bottom-color: var(--border-subtle);
+    background: var(--surface-2);
+}
 
 /* =========================================
    5. FORMULÁRIOS & INPUTS
    ========================================= */
 .form-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
 }
-.form-group.full-width { grid-column: span 2; }
+.form-group.full-width { grid-column: 1 / -1; }
+
+/* Compatibilidade imediata para limpeza inline do Patch 1.5 */
+.text-danger { color: var(--danger-text); }
+#noResultsMsg { color: var(--text-muted); }
+#editControls .btn-small { width: 100%; }
 
 label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text); opacity: 0.8; font-size: 0.9rem; }
 
@@ -231,8 +393,9 @@ th { text-align: left; background: var(--hover-bg); padding: 10px; border-bottom
 td { padding: 10px; border-bottom: 1px solid var(--border); color: var(--text); }
 
 .dash-list {
-    display: flex; flex-direction: column; gap: 8px;
-    padding-right: 5px; 
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
 }
 
 /* =========================================
@@ -257,25 +420,41 @@ td { padding: 10px; border-bottom: 1px solid var(--border); color: var(--text); 
    8. RESPONSIVIDADE (MEDIA QUERIES)
    ========================================= */
 @media (max-width: 600px) {
-    body { padding: 10px; } 
-    .container { 
-        padding: 15px; 
-        width: 100%; 
-        box-sizing: border-box; 
+    body {
+        padding: var(--space-2);
+    }
+    .container {
+        padding: var(--space-4);
+        width: 100%;
     }
     header {
         flex-direction: column;
         align-items: flex-start;
-        gap: 15px;
+        gap: var(--space-3);
+        padding-bottom: var(--space-3);
+        margin-bottom: var(--space-4);
     }
     .top-controls {
         width: 100%;
-        justify-content: space-around; 
-        padding: 6px 0 2px 0;
+        justify-content: center;
+        gap: var(--space-3);
+        padding: var(--space-1) 0 0 0;
     }
     .form-grid {
-        grid-template-columns: 1fr; 
-        gap: 10px;
+        grid-template-columns: 1fr;
+        gap: var(--space-3);
     }
-    .search-wrapper input:focus { width: 120px; }
+    .form-group.full-width {
+        grid-column: auto;
+    }
+    .history-header {
+        flex-wrap: wrap;
+    }
+    .full-width-mobile {
+        width: 100%;
+        text-align: center;
+    }
+    #editControls {
+        flex-direction: column;
+    }
 }
