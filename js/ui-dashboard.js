@@ -237,8 +237,8 @@ export function renderDashboard() {
             const borderColor = isDone ? '#2ecc71' : 'var(--accent)';
 
             let statusIcon = isDone ? 
-                `<small style="color:var(--success-text); font-weight:600;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Feito</small>` : 
-                `<small style="color:var(--accent); font-weight:500;">Treinar <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></small>`;
+                `<small style="color:#27ae60; font-weight:bold;">✓ Feito</small>` : 
+                `<small style="color:var(--accent)">▶ Treinar</small>`;
 
             let badgeHTML = '';
             if (hasBadge) {
@@ -449,7 +449,7 @@ export function renderFavorableDayCard() {
     if (isFavorable) {
         titleEl.innerText = "Sinal Verde!";
         msgEl.innerText = "Hoje é um dia excelente para iniciar um novo versículo.";
-        iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        iconEl.innerHTML = `<svg width="24" height="24" stroke="#27ae60" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
     } else {
         titleEl.innerText = "Momento de Consolidar";
         
@@ -462,7 +462,7 @@ export function renderFavorableDayCard() {
         msgEl.innerHTML = `Faltam ${diffDays} dia(s) para um novo ciclo ideal. Foque nas revisões! 
             <br><a href="#" onclick="event.preventDefault(); window.applySafeDate('${bestDateISO}')" style="color: #d35400; text-decoration: underline; font-weight: bold; margin-top: 5px; display: inline-block;">Agendar automaticamente para ${safeDateStr}</a>`;
         
-        iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        iconEl.innerHTML = `<svg width="24" height="24" stroke="#d35400" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
     }
 }
 
@@ -769,8 +769,8 @@ export function updateTable() {
             <td><strong>${v.ref}</strong></td>
             <td>${v.startDate.split('-').reverse().join('/')}</td>
             <td>
-                <button class="edit-btn" onclick="startEdit(${v.id})" aria-label="Editar" title="Editar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
-                <button class="delete-btn" onclick="deleteVerse(${v.id})" aria-label="Excluir" title="Excluir"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+                <button class="edit-btn" onclick="startEdit(${v.id})">✎</button>
+                <button class="delete-btn" onclick="deleteVerse(${v.id})">x</button>
             </td>
         `;
         tbody.appendChild(tr);
@@ -855,21 +855,35 @@ export function checkStreak() {
 function renderStreakUI() {
     const badge = document.getElementById('streakBadge');
     if (badge && appData.stats) {
-        const flameIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0 1.1.2 2.2.5 3z"/></svg>`;
-        badge.innerHTML = `${flameIcon} ${appData.stats.streak || 0}`;
+        const streak = appData.stats.streak || 0;
+        const label = streak === 1 ? '1 dia seguido' : (streak === 0 ? '0 dias' : `${streak} dias seguidos`);
+        const flameIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0 1.1.2 2.2.5 3z"/></svg>`;
+        badge.innerHTML = `${flameIcon} <span>${label}</span>`;
     }
 }
 
 export function updateLevelUI() {
     const iconEl = document.getElementById('lvlIcon');
+    const summaryEl = document.getElementById('lvlSummary');
     if (!appData.stats) appData.stats = { currentXP: 0 };
     const currentXP = appData.stats.currentXP || 0;
-    const info = getLevelInfo(currentXP); 
+    const info = getLevelInfo(currentXP);
+
+    const levelIcons = {
+        0: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/><path d="M12 13c0-3-2.5-5.5-5.5-5.5 0 3 2.5 5.5 5.5 5.5z"/></svg>',
+        250: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M12 12c-3 2-5 5-5 9"/><path d="M12 12c3 2 5 5 5 9"/><path d="M12 12v9"/><path d="M7 7h10"/></svg>',
+        500: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-8"/><path d="M7 14h10l-5-10-5 10z"/><path d="M9 19h6"/></svg>',
+        1000: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="6"/><path d="M12 8V4"/><path d="M12 6c2-2 4-2 5-1"/></svg>',
+        1500: '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+    };
 
     if (iconEl) {
-        iconEl.innerText = info.icon;
+        iconEl.innerHTML = levelIcons[info.min] || levelIcons[0];
         const pill = document.getElementById('levelBadge');
         if(pill) pill.title = `${info.title}: ${currentXP} XP`;
+    }
+    if (summaryEl) {
+        summaryEl.innerText = `${info.title} · ${currentXP} XP`;
     }
 
     const xpCurrentEl = document.getElementById('xpCurrentDisplay');
@@ -902,14 +916,21 @@ export function updatePacingUI() {
     if(!btn) return;
     const interval = appData.settings?.planInterval || 1;
     const indicatorEl = document.getElementById('activePlanIcon');
+    const labelEl = document.getElementById('activePlanLabel');
     
     const icons = {
-        1: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-        2: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
-        3: '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>'
+        1: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        2: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>',
+        3: '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>'
+    };
+    const labels = {
+        1: 'Intenso',
+        2: 'Moderado',
+        3: 'Leve'
     };
 
     if(indicatorEl) indicatorEl.innerHTML = icons[interval] || icons[1];
+    if(labelEl) labelEl.innerText = labels[interval] || labels[1];
 
     document.querySelectorAll('.plan-card-option').forEach(el => el.classList.remove('is-selected'));
     const activeCard = document.getElementById(`planOption${interval}`);

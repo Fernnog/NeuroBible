@@ -69,7 +69,7 @@ window.addEventListener('online', () => {
     
     // Atualiza indicador visual para Verde se estiver logado
     const dot = document.getElementById('authStatusDot');
-    if(dot && currentUser) dot.style.backgroundColor = "#2ecc71"; 
+    if(dot && currentUser) { dot.classList.remove('is-offline', 'is-local'); dot.classList.add('is-online'); }
 
     window.processSyncQueue();
     
@@ -84,7 +84,7 @@ window.addEventListener('offline', () => {
     
     // Atualiza indicador visual para Vermelho
     const dot = document.getElementById('authStatusDot');
-    if(dot) dot.style.backgroundColor = "#e74c3c"; 
+    if(dot) { dot.classList.remove('is-online', 'is-local'); dot.classList.add('is-offline'); }
 });
 
 
@@ -107,7 +107,7 @@ if (auth) {
             if(userEmailDisplay) userEmailDisplay.innerText = user.email;
             
             // Indicador visual no header (Verde se online)
-            if (dot) dot.style.backgroundColor = navigator.onLine ? "#2ecc71" : "#e74c3c";
+            if (dot) { dot.classList.remove('is-online', 'is-offline', 'is-local'); dot.classList.add(navigator.onLine ? 'is-online' : 'is-offline'); }
 
             // CRÍTICO: Carrega dados e passa para a PONTE no main.js
             if (window.loadVersesFromFirestore) {
@@ -131,7 +131,7 @@ if (auth) {
             if(loginState) loginState.style.display = 'block';
             if(userState) userState.style.display = 'none';
             
-            if (dot) dot.style.backgroundColor = "#ccc"; // Cinza
+            if (dot) { dot.classList.remove('is-online', 'is-offline'); dot.classList.add('is-local'); } // Cinza
         }
     });
 }

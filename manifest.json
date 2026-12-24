@@ -3,8 +3,8 @@
   "short_name": "NeuroBible",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f5f3ef",
-  "theme_color": "#1c1917",
+  "background_color": "#F7F8F7",
+  "theme_color": "#27445C",
   "orientation": "portrait",
   "icons": [
     {
