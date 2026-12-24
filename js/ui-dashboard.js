@@ -237,8 +237,8 @@ export function renderDashboard() {
             const borderColor = isDone ? '#2ecc71' : 'var(--accent)';
 
             let statusIcon = isDone ? 
-                `<small style="color:#27ae60; font-weight:bold;">✓ Feito</small>` : 
-                `<small style="color:var(--accent)">▶ Treinar</small>`;
+                `<small style="color:var(--success-text); font-weight:600;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Feito</small>` : 
+                `<small style="color:var(--accent); font-weight:500;">Treinar <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></small>`;
 
             let badgeHTML = '';
             if (hasBadge) {
@@ -449,7 +449,7 @@ export function renderFavorableDayCard() {
     if (isFavorable) {
         titleEl.innerText = "Sinal Verde!";
         msgEl.innerText = "Hoje é um dia excelente para iniciar um novo versículo.";
-        iconEl.innerHTML = `<svg width="24" height="24" stroke="#27ae60" fill="none" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
+        iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
     } else {
         titleEl.innerText = "Momento de Consolidar";
         
@@ -462,7 +462,7 @@ export function renderFavorableDayCard() {
         msgEl.innerHTML = `Faltam ${diffDays} dia(s) para um novo ciclo ideal. Foque nas revisões! 
             <br><a href="#" onclick="event.preventDefault(); window.applySafeDate('${bestDateISO}')" style="color: #d35400; text-decoration: underline; font-weight: bold; margin-top: 5px; display: inline-block;">Agendar automaticamente para ${safeDateStr}</a>`;
         
-        iconEl.innerHTML = `<svg width="24" height="24" stroke="#d35400" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
+        iconEl.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`;
     }
 }
 
@@ -769,8 +769,8 @@ export function updateTable() {
             <td><strong>${v.ref}</strong></td>
             <td>${v.startDate.split('-').reverse().join('/')}</td>
             <td>
-                <button class="edit-btn" onclick="startEdit(${v.id})">✎</button>
-                <button class="delete-btn" onclick="deleteVerse(${v.id})">x</button>
+                <button class="edit-btn" onclick="startEdit(${v.id})" aria-label="Editar" title="Editar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+                <button class="delete-btn" onclick="deleteVerse(${v.id})" aria-label="Excluir" title="Excluir"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
             </td>
         `;
         tbody.appendChild(tr);

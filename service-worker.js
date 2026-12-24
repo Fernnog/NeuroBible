@@ -1,6 +1,6 @@
 // service-worker.js - V1.4.2 (Swipe UX & Mobile Ergonomics)
 
-const CACHE_NAME = 'neurobible-v1.4.2-SWIPE-UX';
+const CACHE_NAME = 'neurobible-v1.4.3-VISUAL-AUDIT';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
