@@ -8,9 +8,10 @@
     <link rel="stylesheet" href="css/structure.css">
     <link rel="stylesheet" href="css/components.css">
 
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%20fill='none'%20stroke-width='1.65'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cstyle%3Epath,line%7Bstroke:%2327445C%7Dcircle%7Bfill:%2327445C%7D@media%20(prefers-color-scheme:dark)%7Bpath,line%7Bstroke:%238BB4D6%7Dcircle%7Bfill:%238BB4D6%7D%7D%3C/style%3E%3Cpath%20d='M5%2012C8.5%2010.7%2012.5%2011%2016%2013C19.5%2011%2023.5%2010.7%2027%2012V23.5C23.5%2022.3%2019.5%2022.5%2016%2024.5C12.5%2022.5%208.5%2022.3%205%2023.5V12Z'/%3E%3Cline%20x1='16'%20y1='13'%20x2='16'%20y2='24.5'/%3E%3Cpath%20d='M9.5%208.5C12%205.3%2019.5%204.3%2023.5%207'%20stroke-width='1.2'%20opacity='0.42'/%3E%3Ccircle%20cx='9.5'%20cy='8.5'%20r='1.4'/%3E%3Ccircle%20cx='16.5'%20cy='5.1'%20r='1.6'/%3E%3Ccircle%20cx='23.5'%20cy='7'%20r='1.9'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./images/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./images/icon-192.png">
     <meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0F1213" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,6 +241,9 @@
     <footer class="app-colophon">
         <button type="button" class="colophon-btn" onclick="window.openChangelog()" title="Ver novidades e versões">
             NeuroBible <span id="currentVersion">v1.5.0</span> · Novidades e versões
+        </button>
+        <button type="button" id="btnInstallPwa" class="colophon-btn" style="display: none;" title="Instalar NeuroBible neste dispositivo">
+            · Instalar aplicativo
         </button>
     </footer>
 </div>
@@ -509,6 +513,131 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="js/firebase.js"></script>
 <script type="module" src="js/main.js"></script>
+<script>
+(() => {
+    const installBtn = document.getElementById('btnInstallPwa');
+    let deferredPrompt = null;
+
+    const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+    function notifyPwa(message, type = 'info') {
+        const box = document.getElementById('toastBox');
+        if (!box) return;
+
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        toast.textContent = message;
+        box.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('is-leaving');
+            setTimeout(() => toast.remove(), 240);
+        }, 4200);
+    }
+
+    if (installBtn && !isStandalone && isIos) {
+        installBtn.style.display = 'inline-block';
+        installBtn.textContent = '· Adicionar à Tela de Início';
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        if (installBtn && !isStandalone) {
+            installBtn.style.display = 'inline-block';
+            installBtn.disabled = false;
+            installBtn.textContent = '· Instalar aplicativo';
+        }
+    });
+
+    if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+            if (isIos && !deferredPrompt) {
+                notifyPwa('No Safari, toque em Compartilhar e escolha "Adicionar à Tela de Início".', 'info');
+                return;
+            }
+            if (!deferredPrompt) {
+                notifyPwa('Abra o menu do navegador e escolha "Instalar aplicativo".', 'info');
+                return;
+            }
+
+            installBtn.disabled = true;
+            installBtn.textContent = '· Preparando instalação...';
+
+            try {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+
+                if (outcome === 'accepted') {
+                    installBtn.textContent = '· Instalando...';
+                    notifyPwa('Instalação iniciada. Aguarde o ícone aparecer na tela inicial.', 'info');
+                } else {
+                    installBtn.disabled = false;
+                    installBtn.textContent = '· Instalar aplicativo';
+                }
+            } catch (err) {
+                console.error('[PWA] Erro ao acionar prompt de instalação:', err);
+                installBtn.disabled = false;
+                installBtn.textContent = '· Instalar aplicativo';
+                notifyPwa('Não foi possível iniciar a instalação automática. Tente pelo menu do navegador.', 'warning');
+            } finally {
+                deferredPrompt = null;
+            }
+        });
+    }
+
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) {
+            installBtn.style.display = 'none';
+        }
+        notifyPwa('NeuroBible instalado com sucesso!', 'success');
+    });
+
+    // Garante atualização ativa do Service Worker sem recarregamento indevido na 1ª visita
+    if ('serviceWorker' in navigator) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!hadController || refreshing) return;
+            refreshing = true;
+            window.location.reload();
+        });
+
+        window.addEventListener('load', async () => {
+            try {
+                let registration = await navigator.serviceWorker.getRegistration();
+                if (!registration) {
+                    registration = await navigator.serviceWorker.register('./service-worker.js');
+                } else {
+                    registration.update();
+                }
+
+                if (registration.waiting) {
+                    registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+
+                registration.addEventListener('updatefound', () => {
+                    const installing = registration.installing;
+                    if (!installing) return;
+
+                    installing.addEventListener('statechange', () => {
+                        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                            installing.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
+            } catch (err) {
+                console.error('[PWA] Falha ao verificar/atualizar Service Worker:', err);
+            }
+        });
+    }
+})();
+</script>
 
 </body>
 </html>
