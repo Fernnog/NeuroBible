@@ -1,21 +1,25 @@
 {
+  "id": "./",
   "name": "NeuroBible",
   "short_name": "NeuroBible",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F4F5F3",
   "theme_color": "#243F56",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "images/logo.png",
+      "src": "images/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "images/logo.png",
+      "src": "images/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

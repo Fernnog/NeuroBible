@@ -1,16 +1,16 @@
-// service-worker.js - V1.5.0 (Editorial V3)
+// service-worker.js - V1.5.1 (PWA Installability Fix)
 
-const CACHE_NAME = 'neurobible-v1.5.0-EDITORIAL-V3';
+const CACHE_NAME = 'neurobible-v1.5.1-PWA-FIX';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     // Arquivos de Estilo (Nova Estrutura)
     './css/structure.css',
     './css/components.css',
-    // Assets Estáticos
+    // Assets Estáticos do PWA (favicon agora é inline SVG no index.html)
     './manifest.json',
-    './images/logo.png',
-    './images/favicon.ico',
+    './images/icon-192.png',
+    './images/icon-512.png',
     // Arquivos da Arquitetura Modular
     './js/main.js',
     './js/core.js',
@@ -25,12 +25,25 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('[Service Worker] Caching modular assets (v1.5.0) with HTTP cache bypass');
-                const freshRequests = ASSETS_TO_CACHE.map(url => new Request(url, { cache: 'reload' }));
-                return cache.addAll(freshRequests);
-            })
+        caches.open(CACHE_NAME).then(async (cache) => {
+            console.log('[Service Worker] Caching modular assets (v1.5.1)');
+            const results = await Promise.allSettled(
+                ASSETS_TO_CACHE.map(async (url) => {
+                    const request = new Request(url, { cache: 'reload' });
+                    const response = await fetch(request);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status} ao carregar ${url}`);
+                    }
+                    await cache.put(request, response);
+                })
+            );
+
+            results.forEach((result) => {
+                if (result.status === 'rejected') {
+                    console.warn('[Service Worker] Asset ignorado no pré-cache:', result.reason);
+                }
+            });
+        })
     );
     self.skipWaiting();
 });
@@ -50,6 +63,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+    if (event.request.method !== 'GET') return;
+    const url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) return;
+
     event.respondWith(
         caches.match(event.request)
             .then((response) => {
