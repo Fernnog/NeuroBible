@@ -5,7 +5,7 @@ import {
 } from './core.js';
 import { saveToStorage } from './storage.js';
 import { getAcronym, generateClozeText, getLocalDateISO, showToast, getLevelInfo } from './utils.js';
-import { renderDashboard, updateRadar } from './ui-dashboard.js';
+import { renderDashboard, updateRadar, updateLevelUI, renderStreakUI, updatePacingUI, updateTable } from './ui-dashboard.js';
 import { calculateSRSDates, findNextLightDay } from './srs-engine.js';
 
 // --- GESTÃO DE ÁUDIO ---
@@ -28,7 +28,7 @@ function resetAudioUI() {
         btn.classList.remove('is-playing');
         if(iconSpeaker) iconSpeaker.style.display = 'block';
         if(iconStop) iconStop.style.display = 'none';
-        if(label) label.innerText = "Ouvir Versículo";
+        if(label) label.innerText = "Ouvir versículo";
     }
 }
 
@@ -59,7 +59,7 @@ export function toggleAudio() {
             btn.classList.add('is-playing');
             iconSpeaker.style.display = 'none';
             iconStop.style.display = 'block';
-            label.innerText = "Parar Leitura";
+            label.innerText = "Parar leitura";
         }
     };
 
@@ -106,7 +106,7 @@ export function openDailyReview(dateStr) {
     listContainer.innerHTML = versesToReview.map(v => `
         <div class="verse-item" id="verse-item-${v.id}" onclick="startFlashcard(${v.id})">
             <strong>${v.ref}</strong>
-            <span>▶ Treinar</span>
+            <span>Revisar →</span>
         </div>
     `).join('');
 
@@ -123,9 +123,21 @@ export function startFlashcard(verseId, skipToAnswer = false) {
     
     const flashcardInner = document.getElementById('flashcardInner');
     if (skipToAnswer) {
+        flashcardInner.classList.add('no-flip-anim');
         flashcardInner.classList.add('is-flipped');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => flashcardInner.classList.remove('no-flip-anim'));
+        });
     } else {
+        flashcardInner.classList.remove('no-flip-anim');
         flashcardInner.classList.remove('is-flipped');
+    }
+
+    const backBtn = document.querySelector('.btn-back-list');
+    const listEl = document.getElementById('reviewList');
+    if (backBtn) {
+        const hasList = listEl && listEl.innerHTML.trim() !== '';
+        backBtn.innerText = hasList ? '← Voltar para a lista' : '← Fechar revisão';
     }
     
     document.getElementById('cardRef').innerText = verse.ref; 
@@ -173,7 +185,7 @@ function updateHintButtonUI() {
 
         const btnHint = document.createElement('button');
         btnHint.className = 'btn-hint';
-        btnHint.innerHTML = `${ICONS.bulb} <span>Preciso de uma Dica (Lacunas)</span>`;
+        btnHint.innerHTML = `${ICONS.bulb} <span>Mostrar dica (lacunas)</span>`;
         btnHint.onclick = (e) => { e.stopPropagation(); advanceStage(); };
         controlsArea.appendChild(btnHint);
     } 
@@ -224,11 +236,11 @@ export function registerInteraction(verse, autoSave = true, isSuccess = false) {
         }
 
         if (newLevelInfo.title !== oldLevel) {
-            showToast(`🎉 LEVEL UP! Agora você é: ${newLevelInfo.title}`, "success");
+            showToast(`Novo nível alcançado: ${newLevelInfo.title}`, "success");
             const badge = document.getElementById('levelBadge');
             if(badge) {
                 badge.classList.remove('levelup');
-                void badge.offsetWidth; 
+                void badge.offsetWidth;
                 badge.classList.add('levelup');
             }
         }
@@ -256,16 +268,20 @@ export function registerInteraction(verse, autoSave = true, isSuccess = false) {
     if (appData.stats.lastLogin !== todayISO) {
         appData.stats.streak = (appData.stats.streak || 0) + 1;
         appData.stats.lastLogin = todayISO;
-        
-        if(window.showToast) showToast(`🔥 Streak: ${appData.stats.streak} dias!`, "success");
-        
+
+        const streakCount = appData.stats.streak;
+        const streakLabel = streakCount === 1 ? '1 dia seguido' : `${streakCount} dias seguidos`;
+        if(window.showToast) showToast(`Sequência ativa: ${streakLabel}.`, "success");
+
         if (window.saveStatsToFirestore) {
             window.saveStatsToFirestore(appData.stats);
         }
     }
 
     saveToStorage();
-    renderDashboard(); 
+    updateLevelUI();
+    renderStreakUI();
+    renderDashboard();
 }
 
 export function handleDifficulty(level) {
@@ -288,32 +304,38 @@ export function handleDifficulty(level) {
 
         if (isEndCycle) {
             const todayISO = getLocalDateISO(new Date());
-            verse.startDate = todayISO; 
+            verse.startDate = todayISO;
             verse.dates = calculateSRSDates(todayISO);
-            showToast('Ciclo final falhou. Reiniciando para consolidar.', 'warning');
+            updatePacingUI();
+            updateTable();
+            showToast('Ciclo reiniciado para consolidar a memória.', 'warning');
         } else {
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowStr = getLocalDateISO(tomorrow);
             const recoveryDate = findNextLightDay(tomorrowStr, appData);
+            const [y, m, d] = recoveryDate.split('-');
+            const recoveryLabel = `${d}/${m}`;
 
             if (!verse.dates.includes(recoveryDate)) {
                 verse.dates.push(recoveryDate);
                 verse.dates.sort();
-                showToast(`Revisão extra agendada. Sem estresse!`, 'success');
+                showToast(`Reforço agendado para ${recoveryLabel}.`, 'info');
             } else {
-                showToast('Reforço já estava agendado.', 'warning');
+                showToast(`Reforço já agendado para ${recoveryLabel}.`, 'warning');
             }
         }
     } else {
-        showToast('Ótimo! Segue o plano.', 'success');
+        showToast('Revisão registrada. Segue o plano.', 'success');
     }
 
-    saveToStorage(); 
+    saveToStorage();
     if (window.saveVerseToFirestore) {
-        window.saveVerseToFirestore(verse, false, `Difficulty_${level}`); 
+        window.saveVerseToFirestore(verse, false, `Difficulty_${level}`);
     }
-    
+
+    updateLevelUI();
+    renderStreakUI();
     updateRadar();
     renderDashboard();
 

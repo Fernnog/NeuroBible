@@ -2,6 +2,17 @@
 
 export const systemChangelog = [
     {
+        version: "1.5.0",
+        date: "2026-12-25",
+        title: "Estúdio Editorial V3 — Fluidez, Clareza e Mobile",
+        changes: [
+            "<b>Folha Editorial Aberta:</b> layout mais silencioso e legível em coluna única (700px), sem caixas aninhadas, com bloco de plantio acoplado ao diagnóstico de ritmo e Acervo discreto no rodapé.",
+            "<b>Semáforo Unificado e Estados Honestos:</b> fim da contradição entre painel verde e ritmo bloqueado, diferenciação visual entre revisão concluída e reforço agendado, e atualização imediata de XP e sequência após cada revisão.",
+            "<b>Mobile e Flashcard Imersivo:</b> cabeçalho em 1 linha até 360px, Bottom Sheets nos modais curtos, flashcard em tela cheia sem corte no topo de versículos longos e Agenda de 63 dias navegável por teclado.",
+            "<b>Confiabilidade e Acessibilidade:</b> busca ativa no Acervo, correção de 'Ignorar e salvar' no aviso de sobrecarga, exportação .ics opcional, foco visível global, fechamento por Esc/toque fora e suporte a movimento reduzido."
+        ]
+    },
+    {
         version: "1.4.1",
         date: "2026-04-02",
         title: "Análise de Ritmo & Prevenção Proativa",

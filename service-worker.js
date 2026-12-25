@@ -1,6 +1,6 @@
-// service-worker.js - V1.4.2 (Swipe UX & Mobile Ergonomics)
+// service-worker.js - V1.5.0 (Editorial V3)
 
-const CACHE_NAME = 'neurobible-v1.4.2-SWIPE-UX';
+const CACHE_NAME = 'neurobible-v1.5.0-EDITORIAL-V3';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -27,7 +27,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then((cache) => {
-                console.log('[Service Worker] Caching modular assets (v1.4.2) with HTTP cache bypass');
+                console.log('[Service Worker] Caching modular assets (v1.5.0) with HTTP cache bypass');
                 const freshRequests = ASSETS_TO_CACHE.map(url => new Request(url, { cache: 'reload' }));
                 return cache.addAll(freshRequests);
             })

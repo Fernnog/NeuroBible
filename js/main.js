@@ -47,7 +47,7 @@ window.saveEdit = uiDashboard.saveEdit;
 window.cancelEdit = uiDashboard.cancelEdit;
 window.deleteVerse = uiDashboard.deleteVerse;
 window.handleUndo = uiDashboard.handleUndo;
-window.clearData = uiDashboard.clearData;
+window.forceSavePendingVerse = uiDashboard.forceSavePendingVerse;
 window.confirmSmartReschedule = uiDashboard.confirmSmartReschedule;
 window.closeConflictModal = uiDashboard.closeConflictModal;
 
@@ -113,11 +113,14 @@ window.recalculateLoad = function() {
     });
 
     if (movedItems > 0) {
-        saveToStorage(); 
-        uiDashboard.updateRadar();  
-        if (window.showToast) window.showToast(`✅ ${movedItems} revisões readequadas ao seu perfil!`, "success");
+        saveToStorage();
+        uiDashboard.updateRadar();
+        uiDashboard.updatePacingUI();
+        uiDashboard.renderDashboard();
+        const label = movedItems === 1 ? '1 revisão equilibrada' : `${movedItems} revisões equilibradas`;
+        if (window.showToast) window.showToast(`${label} ao seu perfil.`, "success");
     } else {
-        if (window.showToast) window.showToast("Carga já está equilibrada dentro dos limites.", "info");
+        if (window.showToast) window.showToast("A agenda já está equilibrada dentro do seu limite.", "info");
     }
 };
 
@@ -232,6 +235,68 @@ window.handleCloudData = function(payload) {
 
 // --- 5. INICIALIZAÇÃO DO SISTEMA ---
 
+function syncOfflineIndicator() {
+    const el = document.getElementById('offlineIndicator');
+    if (!el) return;
+    el.style.display = navigator.onLine ? 'none' : 'inline-flex';
+}
+
+function setupModalDismissAndKeyboard() {
+    const MODAL_CLOSERS = {
+        reviewModal: () => window.closeReview && window.closeReview(),
+        conflictModal: () => window.closeConflictModal && window.closeConflictModal(),
+        radarModal: () => window.closeRadarModal && window.closeRadarModal(),
+        planModal: () => window.closePlanModal && window.closePlanModal(),
+        gamificationModal: () => window.closeGamificationModal && window.closeGamificationModal(),
+        authModal: () => window.closeAuthModal && window.closeAuthModal(),
+        changelogModal: () => window.closeChangelog && window.closeChangelog()
+    };
+
+    Object.keys(MODAL_CLOSERS).forEach((modalId) => {
+        const overlay = document.getElementById(modalId);
+        if (!overlay || overlay.dataset.backdropBound === 'true') return;
+        overlay.dataset.backdropBound = 'true';
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) MODAL_CLOSERS[modalId]();
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const openModalId = Object.keys(MODAL_CLOSERS).reverse().find((id) => {
+            const el = document.getElementById(id);
+            return el && el.style.display !== 'none' && el.style.display !== '';
+        });
+        if (openModalId) {
+            e.preventDefault();
+            MODAL_CLOSERS[openModalId]();
+        }
+    });
+
+    const brandArea = document.querySelector('.brand-area');
+    if (brandArea && brandArea.dataset.keyBound !== 'true') {
+        brandArea.dataset.keyBound = 'true';
+        brandArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (window.openChangelog) window.openChangelog();
+            }
+        });
+    }
+
+    const flashcard = document.querySelector('.flashcard');
+    if (flashcard && flashcard.dataset.keyBound !== 'true') {
+        flashcard.dataset.keyBound = 'true';
+        flashcard.addEventListener('keydown', (e) => {
+            if (e.target.closest('button')) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (window.flipCard) window.flipCard();
+            }
+        });
+    }
+}
+
 window.onload = function() {
     // ATUALIZADO v1.2.1: Versionamento automático via Changelog
     const currentVersion = systemChangelog.length > 0 ? systemChangelog[0].version : 'Dev';
@@ -253,6 +318,7 @@ window.onload = function() {
     const todayISO = getLocalDateISO(new Date());
     const previousLoginDate = appData.stats ? appData.stats.lastLogin : null;
     const isNewDay = previousLoginDate && previousLoginDate !== todayISO;
+    window.__nbNewDayToastActive = Boolean(isNewDay);
 
     // C. Sanity Check e Correção (Inclui Limpeza Diária de Contadores)
     const dataWasFixed = runSanityCheck();
@@ -280,6 +346,11 @@ window.onload = function() {
     // --- NOVO v1.2.9: Força renderização do Ícone de Nível no topo ---
     if(uiDashboard.updateLevelUI) uiDashboard.updateLevelUI();
 
+    syncOfflineIndicator();
+    window.addEventListener('online', syncOfflineIndicator);
+    window.addEventListener('offline', syncOfflineIndicator);
+    setupModalDismissAndKeyboard();
+
     // E. Splash Screen
     const splash = document.getElementById('splashScreen');
     const versionLabel = document.getElementById('splashVersion');
@@ -296,7 +367,8 @@ window.onload = function() {
         // Exibe o Toast somente após o Splash sumir para garantir visibilidade
         if (isNewDay) {
             setTimeout(() => {
-                if(window.showToast) window.showToast("☀️ Novo dia iniciado! Contadores diários resetados.", "info");
+                if(window.showToast) window.showToast("Novo dia iniciado. Contadores diários renovados.", "info");
+                setTimeout(() => { window.__nbNewDayToastActive = false; }, 4500);
             }, 800);
         }
 
@@ -335,9 +407,9 @@ window.onload = function() {
             if (backgroundDataFixed) saveToStorage(); 
             
             if (isDayChangeDetected) {
-                uiDashboard.checkStreak(); 
+                uiDashboard.checkStreak();
                 saveToStorage();
-                if(window.showToast) window.showToast("☀️ Bom retorno! Contadores diários resetados.", "info");
+                if(window.showToast) window.showToast("Bom retorno. Contadores diários renovados.", "info");
             }
             
             // Força a re-renderização completa da interface garantindo que os dados atuais batam com o dia
