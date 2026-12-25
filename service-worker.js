@@ -1,6 +1,7 @@
-// service-worker.js - V1.5.2 (WebAPK & PWA Installability Fix)
+// service-worker.js - V1.5.3 (Safe Cache Scoping & Integrity)
 
-const CACHE_NAME = 'neurobible-v1.5.2-PWA-INSTALL';
+const CACHE_PREFIX = 'neurobible-';
+const CACHE_NAME = `${CACHE_PREFIX}v1.5.3-PWA-SAFE`;
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
@@ -19,7 +20,6 @@ const ASSETS_TO_CACHE = [
     './js/firebase.js'
 ];
 
-// Remove a flag `redirected` de respostas cacheadas (evita bloqueio do Chromium em navegações)
 async function cleanResponse(response) {
     if (!response || !response.redirected) return response;
     const body = await response.blob();
@@ -30,7 +30,6 @@ async function cleanResponse(response) {
     });
 }
 
-// Valida que ícones PNG realmente retornaram imagem PNG (evita cachear fallback HTML 200 OK)
 function isValidAssetResponse(url, response) {
     if (!response || !response.ok) return false;
     const contentType = (response.headers.get('content-type') || '').toLowerCase();
@@ -49,8 +48,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(async (cache) => {
-            console.log('[Service Worker] Pré-carregando assets (v1.5.2)');
-            const results = await Promise.allSettled(
+            await Promise.all(
                 ASSETS_TO_CACHE.map(async (url) => {
                     const response = await fetch(new Request(url, { cache: 'reload' }));
                     if (!isValidAssetResponse(url, response)) {
@@ -61,12 +59,6 @@ self.addEventListener('install', (event) => {
                     await cache.put(url, safeResponse);
                 })
             );
-
-            results.forEach((result) => {
-                if (result.status === 'rejected') {
-                    console.error('[Service Worker] Falha de integridade no pré-cache:', result.reason);
-                }
-            });
         })
     );
     self.skipWaiting();
@@ -78,11 +70,8 @@ self.addEventListener('activate', (event) => {
             .then((keyList) =>
                 Promise.all(
                     keyList
-                        .filter((key) => key !== CACHE_NAME)
-                        .map((key) => {
-                            console.log('[Service Worker] Removendo cache antigo:', key);
-                            return caches.delete(key);
-                        })
+                        .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+                        .map((key) => caches.delete(key))
                 )
             )
             .then(() => self.clients.claim())
@@ -95,7 +84,6 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
 
-    // 1. Manifest e Service Worker: sempre direto da rede para o WebAPK ler a versão atual
     if (url.pathname.endsWith('manifest.json') || url.pathname.endsWith('service-worker.js')) {
         event.respondWith(
             fetch(new Request(event.request, { cache: 'no-cache' }))
@@ -104,12 +92,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 2. Navegação (HTML / start_url): Network-First com fallback offline seguro
     if (event.request.mode === 'navigate') {
+        const isAppEntry =
+            url.pathname === new URL('./', self.registration.scope).pathname ||
+            url.pathname === new URL('./index.html', self.registration.scope).pathname;
+
         event.respondWith(
             fetch(event.request)
                 .then(async (networkResponse) => {
-                    if (networkResponse && networkResponse.ok) {
+                    if (isAppEntry && networkResponse && networkResponse.ok) {
                         const safeCopy = await cleanResponse(networkResponse.clone());
                         const cache = await caches.open(CACHE_NAME);
                         await cache.put('./index.html', safeCopy);
@@ -127,7 +118,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // 3. Assets estáticos: Cache-First com gravação protegida
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {
             if (cachedResponse) return cachedResponse;
