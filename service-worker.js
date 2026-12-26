@@ -1,6 +1,6 @@
 const BASE_PATH = '/NeuroBible/';
 const CACHE_PREFIX = 'neurobible-';
-const CACHE_NAME = `${CACHE_PREFIX}v1.5.5`;
+const CACHE_NAME = `${CACHE_PREFIX}v1.5.6`;
 
 const CORE_ASSETS = [
   `${BASE_PATH}`,
