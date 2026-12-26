@@ -1,20 +1,22 @@
 {
+  "id": "/NeuroBible/",
   "name": "NeuroBible",
   "short_name": "NeuroBible",
-  "description": "Gestor de memorização bíblica",
-  "start_url": ".",
+  "description": "Gestor de memorização bíblica com repetição espaçada e recordação ativa.",
+  "start_url": "/NeuroBible/",
+  "scope": "/NeuroBible/",
   "display": "standalone",
   "background_color": "#F4F5F3",
   "theme_color": "#243F56",
   "icons": [
     {
-      "src": "images/icon-192.png",
+      "src": "/NeuroBible/images/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-512.png",
+      "src": "/NeuroBible/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
