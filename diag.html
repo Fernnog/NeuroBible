@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico PWA</title>
+<link rel="manifest" href="/NeuroBible/manifest.json">
+</head>
+<body style="font-family:sans-serif;padding:12px">
+<button id="inst" disabled>Instalar</button>
+<button id="copy">Copiar relatório</button>
+<pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const out = document.getElementById('out');
+const inst = document.getElementById('inst');
+const log = (...a) => out.textContent += a.join(' ') + '\n';
+let ev = null;
+
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); ev = e; inst.disabled = false;
+  log('[OK] beforeinstallprompt disparou');
+});
+addEventListener('appinstalled', () => log('[OK] appinstalled', new Date().toLocaleTimeString()));
+inst.onclick = async () => {
+  if (!ev) return;
+  ev.prompt();
+  log('Escolha:', (await ev.userChoice).outcome, new Date().toLocaleTimeString());
+  ev = null; inst.disabled = true;
+};
+document.getElementById('copy').onclick = () => navigator.clipboard.writeText(out.textContent);
+
+async function get(url) {
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    log(r.ok ? '[OK]' : '[ERRO]', r.status, r.headers.get('content-type'), url);
+    return r.ok ? r : null;
+  } catch (e) { log('[ERRO]', url, e.message); return null; }
+}
+
+(async () => {
+  log(navigator.userAgent);
+  log('Seguro:', isSecureContext, '| Standalone:', matchMedia('(display-mode: standalone)').matches);
+  try {
+    await navigator.serviceWorker.register('/NeuroBible/service-worker.js', { scope: '/NeuroBible/' });
+    for (const r of await navigator.serviceWorker.getRegistrations())
+      log('SW escopo:', r.scope, '|', r.active ? r.active.state : 'sem ativo');
+    log('Caches:', (await caches.keys()).join(', '));
+  } catch (e) { log('[ERRO] SW:', e.message); }
+
+  const res = await get('/NeuroBible/manifest.json');
+  if (res) {
+    try {
+      const m = await res.json();
+      log('id:', m.id, '| start_url:', m.start_url, '| scope:', m.scope);
+      await get(m.start_url);
+      for (const i of m.icons) {
+        const r = await get(i.src);
+        if (!r) continue;
+        const b = await createImageBitmap(await r.blob());
+        log('   declarado', i.sizes, '| real', b.width + 'x' + b.height, '|', i.purpose);
+      }
+    } catch (e) { log('[ERRO] manifest/ícone:', e.message); }
+  }
+  log('--- Manifest na raiz (404 é normal) ---');
+  await get('/manifest.json');
+  setTimeout(() => log(ev ? 'Fim.' : 'Fim. Aviso: sem beforeinstallprompt até agora.'), 5000);
+})();
+</script>
+</body>
+</html>
